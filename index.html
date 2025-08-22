@@ -1,0 +1,295 @@
+</html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <title>Trackademic - Your Learning, Your Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'poppins', sans-serif;
+            background: #f9fafc;
+            color: #333;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: #4A90E2;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header img {
+            height: 50px;
+            background: transparent;
+            /* blends with #4A90E2 */
+        }
+
+        header .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header .logo span {
+            font-weight: 600;
+            font-size: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        header .menu {
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        header .menu:hover {
+            color: #dfe9f3;
+        }
+
+        header .username {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+
+
+
+        /* Sidebar menu */
+        .sidebar {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #4A90E2;
+            overflow-x: hidden;
+            transition: 0.3s;
+            padding-top: 60px;
+        }
+
+        .sidebar a {
+            padding: 10px 20px;
+            text-decoration: none;
+            font-size: 18px;
+            color: white;
+            display: block;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: #357ABD;
+        }
+
+        .sidebar .closebtn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 10%;
+            flex-wrap: wrap;
+        }
+
+        .hero-text {
+            max-width: 500px;
+        }
+
+        .hero-text h1 {
+            font-size: 32px;
+            color: #4A90E2;
+        }
+
+        .hero-text p {
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        .hero img {
+            max-width: 280px;
+            margin-top: 20px;
+        }
+
+        .features {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .features h2 {
+            color: #4A90E2;
+        }
+
+        .features-grid {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+            width: 220px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: #4A90E2;
+            color: white;
+            margin-top: 30px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="menu" onclick="openMenu()">☰</div>
+        <div class="logo">
+            <img src="logo.png.png" alt="Trackademic Logo" style="width:200px; height:auto;">
+        </div>
+
+        <div class="profile" onclick="toggleProfileMenu()">
+            <img id="profilePic" src="default-avatar.png.png" alt="Profile"
+                style="width:35px;height:35px;border-radius:50%;cursor:pointer;object-fit:cover;">
+
+            <span id="username">username</span>
+        </div>
+
+        <!-- Hidden profile edit popup -->
+        <div id="profilePopup" class="popup">
+            <h3>Edit Profile</h3>
+            <input type="text" id="usernameInput" placeholder="Enter username">
+            <br><br>
+            <input type="file" id="profilePicInput" accept="image/*">
+            <br><br>
+            <button onclick="saveProfile()">Save</button>
+            <button onclick="toggleProfileMenu()">Close</button>
+        </div>
+
+    </header>
+
+    <!-- Sidebar menu -->
+    <div id="mySidebar" class="sidebar">
+        <span class="closebtn" onclick="closeMenu()">×</span>
+        <a href="index.html">Home</a>
+        <a href="study.html">Study Mode</a>
+        <a href="dashboard.html">Dashboard</a>
+    </div>
+
+    <section class="hero">
+        <div class="hero-text">
+            <h1>Your Learning, Your Dashboard</h1>
+            <p>Trackademic helps you stay focused with camera-based study mode, manage tasks, and view your progress on
+                a clean dashboard.</p>
+        </div>
+        <img src="phonemockup.png.png" alt="Phone Mockup">
+    </section>
+
+    <section class="features">
+        <h2>Our Features</h2>
+        <div class="features-grid">
+            <a href="study.html" style="text-decoration:none; color:inherit;">
+                <div class="card">
+                    <h3>📸 Study Mode</h3>
+                    <p>Focus better using camera-based study sessions with task tracking.</p>
+                </div>
+            </a>
+
+
+            <a href="dashboard.html" style="text-decoration:none; color:inherit;">
+                <div class="card">
+                    <h3>📊 Dashboard</h3>
+                    <p>View your daily progress, task completion, and productivity stats.</p>
+                </div>
+            </a>
+
+        </div>
+    </section>
+
+    <footer>
+        &copy; 2025 Trackademic | All Rights Reserved
+    </footer>
+
+    <script>
+        function openMenu() {
+            document.getElementById("mySidebar").style.width = "220px";
+        }
+
+        function closeMenu() {
+            document.getElementById("mySidebar").style.width = "0";
+        }
+        function toggleProfileMenu() {
+            const popup = document.getElementById("profilePopup");
+            popup.style.display = (popup.style.display === "block") ? "none" : "block";
+        }
+
+        function saveProfile() {
+            // Update username
+            const newName = document.getElementById("usernameInput").value;
+            if (newName) {
+                document.getElementById("username").textContent = newName;
+            }
+
+            // Update profile picture
+            const fileInput = document.getElementById("profilePicInput");
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById("profilePic").src = e.target.result;
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            }
+
+            toggleProfileMenu();
+        }
+
+    </script>
+
+</body>

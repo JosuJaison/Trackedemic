@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Mode Multi-Task</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        header {
+            background: #4A90E2;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        /* Hamburger */
+        .hamburger {
+            font-size: 26px;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        nav {
+            display: none;
+            background: #357ABD;
+            padding: 10px;
+            text-align: left;
+        }
+
+        nav a {
+            display: block;
+            padding: 8px;
+            color: white;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            background: #285F8F;
+        }
+
+        h2 {
+            margin-top: 20px;
+            color: #4A90E2;
+        }
+
+        #videoContainer {
+            margin: 20px auto;
+            border: 4px solid #4A90E2;
+            border-radius: 12px;
+            width: 480px;
+            height: 360px;
+            overflow: hidden;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        input,
+        button {
+            margin: 6px;
+            padding: 10px;
+            font-size: 15px;
+        }
+
+        #taskList {
+            margin-top: 20px;
+            text-align: left;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            background: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        #taskList div {
+            padding: 6px;
+            border-bottom: 1px solid #ccc;
+        }
+
+        #taskDisplay {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        #timer {
+            font-size: 28px;
+            color: #e74c3c;
+            margin-top: 10px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin: 20px;
+            padding: 10px 20px;
+            background: #4A90E2;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: #357ABD;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header>
+        <h1>📘 Study Mode</h1>
+        <span class="hamburger" onclick="toggleMenu()">☰</span>
+    </header>
+
+    <!-- Nav Menu -->
+    <nav id="menu">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="studymode.html">Study Mode</a>
+    </nav>
+
+    <h2>Multi-Task Study Session</h2>
+    <p>Plan multiple tasks inside one study session. Camera keeps you focused!</p>
+
+    <div id="videoContainer">
+        <video id="webcam" autoplay playsinline></video>
+        <video id="camera" autoplaysinline></video>
+
+        <script>
+            async function startCamera() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: "user" // "user" = front cam, "environment" = back cam
+                        }
+                    });
+                    document.getElementById("camera").srcObject = stream;
+                } catch (err) {
+                    alert("Camera access denied or not supported on this device.");
+                    console.error(err);
+                }
+            }
+
+            startCamera();
+        </script>
+
+    </div>
+
+    <div class="controls">
+        <input type="text" id="taskName" placeholder="Task name (e.g. Physics)">
+        <input type="number" id="taskTime" placeholder="Minutes" min="1">
+        <button id="addBtn">➕ Add Task</button>
+        <button id="startBtn">▶ Start Session</button>
+        <button id="stopBtn">⏹ Stop</button>
+    </div>
+
+    <div id="taskList">
+        <h3>📝 Planned Tasks</h3>
+    </div>
+    <div id="taskDisplay"></div>
+    <div id="timer"></div>
+
+    <!-- Back button -->
+    <a href="index.html" class="back-btn">⬅ Back to Home</a>
+
+    <script>
+        // Hamburger toggle
+        function toggleMenu() {
+            const menu = document.getElementById("menu");
+            menu.style.display = (menu.style.display === "block") ? "none" : "block";
+        }
+
+        const video = document.getElementById("webcam");
+        const taskListDiv = document.getElementById("taskList");
+        const taskDisplay = document.getElementById("taskDisplay");
+        const timerDisplay = document.getElementById("timer");
+
+        let tasks = [];
+        let currentTaskIndex = 0;
+        let countdown;
+        let timeLeft = 0;
+
+        // Start webcam
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => video.srcObject = stream)
+            .catch(err => alert("Error accessing webcam: " + err));
+
+        // Add Task
+        document.getElementById("addBtn").addEventListener("click", () => {
+            const taskName = document.getElementById("taskName").value.trim();
+            const taskTime = parseInt(document.getElementById("taskTime").value);
+
+            if (!taskName || !taskTime || taskTime <= 0) {
+                alert("Enter both valid task name and time!");
+                return;
+            }
+
+            tasks.push({ name: taskName, time: taskTime });
+            renderTaskList();
+
+            document.getElementById("taskName").value = "";
+            document.getElementById("taskTime").value = "";
+        });
+
+        // Render Task List
+        function renderTaskList() {
+            taskListDiv.innerHTML = "<h3>📝 Planned Tasks</h3>";
+            tasks.forEach((t, i) => {
+                taskListDiv.innerHTML += `<div>${i + 1}. ${t.name} – ${t.time} min</div>`;
+            });
+        }
+
+        // Start Session
+        document.getElementById("startBtn").addEventListener("click", () => {
+            if (tasks.length === 0) {
+                alert("Add at least one task first!");
+                return;
+            }
+            currentTaskIndex = 0;
+            runTask();
+        });
+
+        // Run each task
+        function runTask() {
+            if (currentTaskIndex >= tasks.length) {
+                alert("✅ All tasks completed! Great job!");
+                taskDisplay.textContent = "";
+                timerDisplay.textContent = "";
+                return;
+            }
+
+            const task = tasks[currentTaskIndex];
+            taskDisplay.textContent = "Now: " + task.name;
+            timeLeft = task.time * 60;
+            updateTimer();
+
+            if (countdown) clearInterval(countdown);
+
+            countdown = setInterval(() => {
+                timeLeft--;
+                updateTimer();
+
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    alert("⏰ Task finished: " + task.name);
+                    currentTaskIndex++;
+                    runTask();
+                }
+            }, 1000);
+        }
+
+        // Update Timer
+        function updateTimer() {
+            let min = Math.floor(timeLeft / 60);
+            let sec = timeLeft % 60;
+            timerDisplay.textContent =
+                "⏳ " + min + "m " + (sec < 10 ? "0" : "") + sec + "s";
+        }
+
+        // Stop session
+        document.getElementById("stopBtn").addEventListener("click", () => {
+            clearInterval(countdown);
+            taskDisplay.textContent = "";
+            timerDisplay.textContent = "";
+            currentTaskIndex = 0;
+        });
+    </script>
+</body>
+
+</html>
